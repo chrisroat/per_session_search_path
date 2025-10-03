@@ -22,20 +22,20 @@ def create_app():
         #     cursor.close()
         #     dbapi_connection.autocommit = existing_autocommit
 
-        # @event.listens_for(db.engine, "connect")
-        # def connect(dbapi_connection, conn_rec):
-        #     cursor = dbapi_connection.cursor()
-        #     cursor.execute("SET search_path TO test")
-        #     cursor.close()
-        #     dbapi_connection.commit()  # <--- important bit
-
-        @event.listens_for(db.engine, "checkout")
-        def set_schema(dbapi_connection, connection_record, connection_proxy):
+        @event.listens_for(db.engine, "connect")
+        def connect(dbapi_connection, conn_rec):
             cursor = dbapi_connection.cursor()
-            try:
-                sql_command = "SET search_path TO test"
-                cursor.execute(sql_command)
-            finally:
-                cursor.close()
+            cursor.execute("SET search_path TO test")
+            cursor.close()
+            dbapi_connection.commit()  # <--- important bit
+
+        # @event.listens_for(db.engine, "checkout")
+        # def set_schema(dbapi_connection, connection_record, connection_proxy):
+        #     cursor = dbapi_connection.cursor()
+        #     try:
+        #         sql_command = "SET search_path TO test"
+        #         cursor.execute(sql_command)
+        #     finally:
+        #         cursor.close()
 
     return app
